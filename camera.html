@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>MASTER QR - كاميرا قراءة الباركود</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#FFD700">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
+    <link rel="stylesheet" href="camera-style.css">
+    <!-- Font Awesome للأيقونات -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- مكتبة قراءة الباركود -->
+    <script src="https://unpkg.com/@zxing/library@latest/umd/index.min.js"></script>
+</head>
+<body>
+    <!-- شريط التحكم العلوي -->
+    <div class="top-bar">
+        <button class="back-btn" onclick="goBack()">
+            <i class="fas fa-arrow-right"></i>
+        </button>
+        <div class="scan-mode-indicator">
+            <i class="fas fa-qrcode scan-icon"></i>
+            <span class="scan-text">جاري البحث عن الكود...</span>
+        </div>
+        <button class="flash-btn" onclick="toggleFlash()" id="flashBtn">
+            <i class="fas fa-bolt"></i>
+        </button>
+    </div>
+
+    <!-- منطقة الكاميرا -->
+    <div class="camera-container">
+        <!-- فيديو الكاميرا -->
+        <video id="cameraVideo" class="camera-video" autoplay muted playsinline></video>
+        
+        <!-- طبقة التركيز والتأثيرات -->
+        <div class="camera-overlay">
+            <!-- منطقة المسح المتحركة -->
+            <div class="scan-area">
+                <!-- الزوايا الأربع -->
+                <div class="corner corner-top-left"></div>
+                <div class="corner corner-top-right"></div>
+                <div class="corner corner-bottom-left"></div>
+                <div class="corner corner-bottom-right"></div>
+                
+                <!-- خط المسح المتحرك -->
+                <div class="scan-line"></div>
+                
+                <!-- نص التوجيه -->
+                <div class="scan-instruction">
+                    <i class="fas fa-camera"></i>
+                    <p>وجه الكاميرا نحو الباركود</p>
+                    <small>سيتم التعرف عليه تلقائياً</small>
+                </div>
+            </div>
+            
+            <!-- تأثيرات الخلفية المظللة -->
+            <div class="overlay-top"></div>
+            <div class="overlay-bottom"></div>
+            <div class="overlay-left"></div>
+            <div class="overlay-right"></div>
+        </div>
+        
+        <!-- مؤشر النجاح -->
+        <div class="success-indicator" id="successIndicator">
+            <div class="success-circle">
+                <i class="fas fa-check"></i>
+            </div>
+            <p>تم العثور على الكود!</p>
+        </div>
+    </div>
+
+    <!-- شريط التحكم السفلي -->
+    <div class="bottom-controls">
+        <div class="control-group">
+            <button class="control-btn" onclick="switchCamera()" id="switchBtn">
+                <i class="fas fa-sync-alt"></i>
+                <span>تبديل الكاميرا</span>
+            </button>
+            
+            <button class="control-btn gallery-btn" onclick="openGallery()">
+                <i class="fas fa-images"></i>
+                <span>من المعرض</span>
+            </button>
+            
+            <button class="control-btn" onclick="toggleScanMode()" id="scanModeBtn">
+                <i class="fas fa-cog"></i>
+                <span>نوع المسح</span>
+            </button>
+        </div>
+        
+        <!-- مؤشر حالة الكاميرا -->
+        <div class="camera-status">
+            <div class="status-dot" id="statusDot"></div>
+            <span id="statusText">جاري تشغيل الكاميرا...</span>
+        </div>
+    </div>
+
+    <!-- نافذة النتيجة -->
+    <div class="result-modal" id="resultModal">
+        <div class="result-content">
+            <div class="result-header">
+                <h3>تم العثور على الكود!</h3>
+                <button class="close-btn" onclick="closeResult()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="result-body">
+                <div class="result-type">
+                    <i class="result-icon" id="resultIcon"></i>
+                    <span id="resultType">QR Code</span>
+                </div>
+                
+                <div class="result-content-area">
+                    <div class="result-text" id="resultText">
+                        <!-- سيتم عرض محتوى الكود هنا -->
+                    </div>
+                </div>
+                
+                <div class="result-actions">
+                    <button class="action-btn primary" onclick="copyResult()">
+                        <i class="fas fa-copy"></i>
+                        <span>نسخ</span>
+                    </button>
+                    
+                    <button class="action-btn secondary" onclick="openLink()" id="openLinkBtn" style="display: none;">
+                        <i class="fas fa-external-link-alt"></i>
+                        <span>فتح الرابط</span>
+                    </button>
+                    
+                    <button class="action-btn secondary" onclick="shareResult()">
+                        <i class="fas fa-share"></i>
+                        <span>مشاركة</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة اختيار نوع المسح -->
+    <div class="scan-mode-modal" id="scanModeModal">
+        <div class="scan-mode-content">
+            <h3>اختر نوع المسح</h3>
+            <div class="scan-mode-options">
+                <button class="scan-mode-option active" data-mode="auto" onclick="setScanMode('auto')">
+                    <i class="fas fa-magic"></i>
+                    <span>تلقائي</span>
+                    <small>يحدد النوع تلقائياً</small>
+                </button>
+                <button class="scan-mode-option" data-mode="qr" onclick="setScanMode('qr')">
+                    <i class="fas fa-qrcode"></i>
+                    <span>QR Code</span>
+                    <small>أكواد QR المربعة فقط</small>
+                </button>
+                <button class="scan-mode-option" data-mode="barcode" onclick="setScanMode('barcode')">
+                    <i class="fas fa-barcode"></i>
+                    <span>Barcode</span>
+                    <small>الباركود الخطي فقط</small>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- رسائل التنبيه -->
+    <div class="toast" id="toast">
+        <div class="toast-content">
+            <i class="toast-icon"></i>
+            <span class="toast-message"></span>
+        </div>
+    </div>
+
+    <!-- input مخفي لرفع الصور -->
+    <input type="file" id="fileInput" accept="image/*" style="display: none;" onchange="handleFileSelect(event)">
+
+    <!-- تأثيرات الخلفية -->
+    <div class="background-effects">
+        <div class="floating-particle particle-1"></div>
+        <div class="floating-particle particle-2"></div>
+        <div class="floating-particle particle-3"></div>
+        <div class="floating-particle particle-4"></div>
+        <div class="floating-particle particle-5"></div>
+    </div>
+
+    <script src="camera-script.js"></script>
+</body>
+</html>
+

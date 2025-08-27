@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>MASTER QR - تطبيق إنشاء وقراءة الباركود</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#FFD700">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="MASTER QR">
+    <meta name="mobile-web-app-capable" content="yes">
+    
+    <!-- iOS Icons -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgwIiBoZWlnaHQ9IjE4MCIgdmlld0JveD0iMCAwIDE4MCAxODAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxODAiIGhlaWdodD0iMTgwIiByeD0iMzAiIGZpbGw9IiMwMDAwMDAiLz4KPGNpcmNsZSBjeD0iOTAiIGN5PSI5MCIgcj0iNjAiIHN0cm9rZT0iI0ZGRDcwMCIgc3Ryb2tlLXdpZHRoPSI0Ii8+CjxyZWN0IHg9IjY4IiB5PSI2OCIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiBmaWxsPSIjRkZENzAwIi8+CjxyZWN0IHg9Ijk4IiB5PSI2OCIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiBmaWxsPSIjRkZENzAwIi8+CjxyZWN0IHg9IjY4IiB5PSI5OCIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiBmaWxsPSIjRkZENzAwIi8+CjxyZWN0IHg9Ijk4IiB5PSI5OCIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiBmaWxsPSIjRkZENzAwIi8+Cjwvc3ZnPgo=">
+    
+    <link rel="stylesheet" href="index-style.css">
+    <!-- Font Awesome للأيقونات -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- زر واتساب العائم -->
+    <div class="whatsapp-float">
+        <a href="https://wa.me/201092376753" target="_blank" class="whatsapp-btn-float">
+            <i class="fab fa-whatsapp"></i>
+        </a>
+    </div>
+
+    <div class="container">
+        <!-- Header مع الشعار -->
+        <header class="header">
+
+            <div class="new-logo-container">
+                <div class="new-logo-circle">
+                    <img src="assets/new_golden_neon_logo.png" alt="New MASTER QR Logo" class="new-logo-img">
+                </div>
+            </div>
+            <h1 class="main-title">MASTER QR
+            <p class="developer-name">تطوير: EYAD MUHAMMED</p>
+            <p class="subtitle">أفضل أدوات إنشاء وقراءة أكواد QR والباركود</p>
+        </header>
+
+        <!-- المحتوى الرئيسي -->
+        <main class="main-content">
+            <div class="cards-container">
+                <!-- بطاقة إنشاء الباركود -->
+                <div class="feature-card create-card">
+                    <div class="card-icon">
+                        <i class="fas fa-plus-circle"></i>
+                    </div>
+                    <h2 class="card-title">اصنع باركود</h2>
+                    <p class="card-description">
+                        قم بإنشاء أكواد QR وباركود احترافية بسهولة تامة
+                    </p>
+                    <div class="card-features">
+                        <div class="feature-item">
+                            <i class="fas fa-check"></i>
+                            <span>QR Code متقدم</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check"></i>
+                            <span>باركود خطي</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check"></i>
+                            <span>تصدير متعدد الصيغ</span>
+                        </div>
+                    </div>
+                    <button class="card-btn" onclick="goToCreate()">
+                        <span>ابدأ الإنشاء</span>
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                </div>
+
+                <!-- بطاقة قراءة الباركود -->
+                <div class="feature-card read-card">
+                    <div class="card-icon">
+                        <i class="fas fa-camera"></i>
+                    </div>
+                    <h2 class="card-title">قراءة باركود</h2>
+                    <p class="card-description">
+                        اقرأ وفك تشفير أي نوع من أكواد QR والباركود
+                    </p>
+                    <div class="card-features">
+                        <div class="feature-item">
+                            <i class="fas fa-check"></i>
+                            <span>قراءة فورية</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check"></i>
+                            <span>كاميرا مباشرة</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check"></i>
+                            <span>رفع من المعرض</span>
+                        </div>
+                    </div>
+                    <button class="card-btn" onclick="goToRead()">
+                        <span>ابدأ القراءة</span>
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+
+                <p class="footer-text">
+                    أداة متقدمة لإنشاء وقراءة أكواد QR والباركود بتقنية عالية الجودة
+                </p>
+                <div class="footer-tech">
+                    <span class="tech-badge">HTML5</span>
+                    <span class="tech-badge">CSS3</span>
+                    <span class="tech-badge">JavaScript</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- تأثيرات الخلفية المتحركة -->
+    <div class="background-effects">
+        <div class="floating-shape shape-1"></div>
+        <div class="floating-shape shape-2"></div>
+        <div class="floating-shape shape-3"></div>
+        <div class="floating-shape shape-4"></div>
+    </div>
+
+    <script src="index-script.js"></script>
+</body>
+</html>
+

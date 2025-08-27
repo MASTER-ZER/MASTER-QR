@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MASTER QR - قراءة الباركود</title>
+    <link rel="stylesheet" href="read-style.css">
+    <!-- Font Awesome للأيقونات -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- مكتبة قراءة الباركود -->
+    <script src="https://unpkg.com/@zxing/library@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+</head>
+<body>
+    <!-- زر العودة للصفحة الرئيسية -->
+    <div class="back-btn-container">
+        <button class="back-btn" onclick="goHome()">
+            <i class="fas fa-arrow-right"></i>
+            <span>العودة للرئيسية</span>
+        </button>
+    </div>
+
+    <!-- زر واتساب العائم -->
+    <div class="whatsapp-float">
+        <a href="https://wa.me/201092376753" target="_blank" class="whatsapp-btn-float">
+            <i class="fab fa-whatsapp"></i>
+        </a>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo-container">
+                <div class="logo-circle">
+                    <div class="logo-inner">
+                        <i class="fas fa-camera logo-icon"></i>
+                    </div>
+                </div>
+            </div>
+            <h1 class="main-title">قراءة الباركود</h1>
+            <p class="subtitle">اقرأ وفك تشفير أي نوع من أكواد QR والباركود بسهولة</p>
+        </header>
+
+        <!-- المحتوى الرئيسي -->
+        <main class="main-content">
+            <!-- شاشة اختيار نوع الكود -->
+            <div id="codeTypeSelection" class="selection-screen">
+                <div class="selection-title">
+                    <h2>اختر نوع الكود المراد قراءته</h2>
+                    <p>حدد نوع الكود الذي تريد قراءته أو اختر التعرف التلقائي</p>
+                </div>
+
+                <div class="code-options">
+                    <!-- خيار التعرف التلقائي -->
+                    <div class="code-option auto-detect" onclick="selectCodeType('auto')">
+                        <div class="option-icon">
+                            <i class="fas fa-magic"></i>
+                        </div>
+                        <h3 class="option-title">التعرف التلقائي</h3>
+                        <p class="option-description">سيتم تحديد نوع الكود تلقائياً</p>
+                        <div class="option-badge">مُوصى به</div>
+                    </div>
+
+                    <!-- خيار QR Code -->
+                    <div class="code-option qr-option" onclick="selectCodeType('qr')">
+                        <div class="option-icon">
+                            <i class="fas fa-qrcode"></i>
+                        </div>
+                        <h3 class="option-title">QR CODE</h3>
+                        <p class="option-description">قراءة أكواد QR المربعة</p>
+                    </div>
+
+                    <!-- خيار Barcode -->
+                    <div class="code-option barcode-option" onclick="selectCodeType('barcode')">
+                        <div class="option-icon">
+                            <i class="fas fa-barcode"></i>
+                        </div>
+                        <h3 class="option-title">BAR CODE</h3>
+                        <p class="option-description">قراءة الباركود الخطي</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- شاشة اختيار طريقة الإدخال -->
+            <div id="inputMethodSelection" class="selection-screen" style="display: none;">
+                <div class="selection-title">
+                    <h2>اختر طريقة الإدخال</h2>
+                    <p>كيف تريد إدخال الكود؟</p>
+                </div>
+
+                <div class="input-methods">
+                    <!-- خيار الكاميرا المباشرة -->
+                    <div class="input-method camera-method" onclick="selectInputMethod('camera')">
+                        <div class="method-icon">
+                            <i class="fas fa-camera"></i>
+                        </div>
+                        <h3 class="method-title">التصوير المباشر</h3>
+                        <p class="method-description">استخدم الكاميرا لقراءة الكود مباشرة</p>
+                    </div>
+
+                    <!-- خيار رفع صورة -->
+                    <div class="input-method upload-method" onclick="selectInputMethod('upload')">
+                        <div class="method-icon">
+                            <i class="fas fa-image"></i>
+                        </div>
+                        <h3 class="method-title">رفع صورة من المعرض</h3>
+                        <p class="method-description">اختر صورة تحتوي على الكود</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- شاشة الكاميرا -->
+            <div id="cameraScreen" class="camera-screen" style="display: none;">
+                <div class="camera-container">
+                    <video id="cameraVideo" class="camera-video" autoplay playsinline></video>
+                    <canvas id="cameraCanvas" style="display: none;"></canvas>
+                    
+                    <!-- إطار المسح -->
+                    <div class="scan-frame">
+                        <div class="scan-corners">
+                            <div class="corner top-left"></div>
+                            <div class="corner top-right"></div>
+                            <div class="corner bottom-left"></div>
+                            <div class="corner bottom-right"></div>
+                        </div>
+                        <div class="scan-line"></div>
+                    </div>
+
+                    <!-- تعليمات المسح -->
+                    <div class="scan-instructions">
+                        <p>وجه الكاميرا نحو الكود</p>
+                        <div class="scan-status" id="scanStatus">جاري البحث عن كود...</div>
+                    </div>
+
+                    <!-- أزرار التحكم -->
+                    <div class="camera-controls">
+                        <button class="control-btn" onclick="toggleFlash()" id="flashBtn">
+                            <i class="fas fa-flash"></i>
+                        </button>
+                        <button class="control-btn stop-btn" onclick="stopCamera()">
+                            <i class="fas fa-stop"></i>
+                            <span>إيقاف</span>
+                        </button>
+                        <button class="control-btn" onclick="switchCamera()" id="switchBtn">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- شاشة رفع الصورة -->
+            <div id="uploadScreen" class="upload-screen" style="display: none;">
+                <div class="upload-container">
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-icon">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                        </div>
+                        <h3>اسحب الصورة هنا أو انقر للاختيار</h3>
+                        <p>يدعم JPG, PNG, GIF</p>
+                        <input type="file" id="imageInput" accept="image/*" style="display: none;">
+                    </div>
+                    
+                    <div class="uploaded-image-container" id="uploadedImageContainer" style="display: none;">
+                        <img id="uploadedImage" class="uploaded-image">
+                        <div class="image-controls">
+                            <button class="control-btn" onclick="processUploadedImage()">
+                                <i class="fas fa-search"></i>
+                                <span>قراءة الكود</span>
+                            </button>
+                            <button class="control-btn" onclick="clearUploadedImage()">
+                                <i class="fas fa-trash"></i>
+                                <span>حذف</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- شاشة النتائج -->
+            <div id="resultScreen" class="result-screen" style="display: none;">
+                <div class="result-container">
+                    <div class="result-header">
+                        <div class="result-icon success">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <h2>تم قراءة الكود بنجاح!</h2>
+                    </div>
+
+                    <div class="result-content">
+                        <div class="result-info">
+                            <div class="info-item">
+                                <span class="info-label">نوع الكود:</span>
+                                <span class="info-value" id="codeType">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">المحتوى:</span>
+                            </div>
+                        </div>
+
+                        <div class="result-text-container">
+                            <textarea id="resultText" class="result-text" readonly></textarea>
+                        </div>
+
+                        <div class="result-actions">
+                            <button class="action-btn copy-btn" onclick="copyResult()">
+                                <i class="fas fa-copy"></i>
+                                <span>نسخ</span>
+                            </button>
+                            <button class="action-btn browser-btn" onclick="openInBrowser()" id="browserBtn" style="display: none;">
+                                <i class="fas fa-external-link-alt"></i>
+                                <span>فتح في المتصفح</span>
+                            </button>
+                            <button class="action-btn share-btn" onclick="shareResult()">
+                                <i class="fas fa-share"></i>
+                                <span>مشاركة</span>
+                            </button>
+                        </div>
+
+                        <button class="scan-again-btn" onclick="scanAgain()">
+                            <i class="fas fa-redo"></i>
+                            <span>مسح مرة أخرى</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- تأثيرات الخلفية -->
+    <div class="background-effects">
+        <div class="floating-shape shape-1"></div>
+        <div class="floating-shape shape-2"></div>
+        <div class="floating-shape shape-3"></div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <p>جاري معالجة الصورة...</p>
+        </div>
+    </div>
+
+    <script src="read-script-enhanced.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MASTER QR - إنشاء الباركود</title>
+    <link rel="stylesheet" href="create-style.css">
+    <!-- Font Awesome للأيقونات -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- مكتبات توليد الباركود -->
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.12.1/dist/JsBarcode.all.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+    <!-- مكتبات التصدير -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+    <!-- زر العودة للصفحة الرئيسية -->
+    <div class="back-btn-container">
+        <button class="back-btn" onclick="goHome()">
+            <i class="fas fa-arrow-right"></i>
+            <span>العودة للرئيسية</span>
+        </button>
+    </div>
+
+    <!-- زر واتساب العائم -->
+    <div class="whatsapp-float">
+        <a href="https://wa.me/201092376753" target="_blank" class="whatsapp-btn-float">
+            <i class="fab fa-whatsapp"></i>
+        </a>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo-container">
+                <div class="logo-circle">
+                    <div class="logo-inner">
+                        <i class="fas fa-plus-circle logo-icon"></i>
+                    </div>
+                </div>
+            </div>
+            <h1 class="main-title">إنشاء الباركود</h1>
+            <p class="subtitle">أنشئ أكواد QR وباركود احترافية بسهولة تامة</p>
+        </header>
+
+        <!-- المحتوى الرئيسي -->
+        <main class="main-content">
+            <!-- قسم الإدخال -->
+            <section class="input-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-cog"></i> إعدادات الإنشاء</h2>
+                </div>
+
+                <div class="form-group">
+                    <label for="textInput" class="label">
+                        <i class="fas fa-edit"></i>
+                        النص المراد تحويله:
+                    </label>
+                    <textarea id="textInput" class="text-input" placeholder="أدخل النص هنا..." rows="3">Sample Text 123</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="barcodeType" class="label">
+                        <i class="fas fa-list"></i>
+                        نوع الباركود:
+                    </label>
+                    <select id="barcodeType" class="select-input">
+                        <option value="barcode">باركود خطي (Barcode)</option>
+                        <option value="qrcode">كود QR مربع (QR Code)</option>
+                    </select>
+                </div>
+
+                <!-- إعدادات النص السفلي -->
+                <div class="form-group text-settings-group">
+                    <div class="settings-header">
+                        <label class="label">
+                            <i class="fas fa-font"></i>
+                            إعدادات النص السفلي:
+                        </label>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="showCustomText" class="checkbox-input">
+                        <label for="showCustomText" class="checkbox-label">إضافة نص مخصص تحت الكود</label>
+                    </div>
+
+                    <div id="customTextSettings" class="custom-text-settings" style="display: none;">
+                        <div class="form-group">
+                            <label for="customText" class="label">النص المخصص:</label>
+                            <input type="text" id="customText" class="text-input" placeholder="أدخل النص المخصص...">
+                        </div>
+
+                        <div class="settings-grid">
+                            <div class="setting-item">
+                                <label for="textFontSize" class="setting-label">حجم الخط:</label>
+                                <input type="range" id="textFontSize" class="range-input" min="10" max="24" value="16" step="1">
+                                <span class="range-value">16px</span>
+                            </div>
+                            <div class="setting-item">
+                                <label for="textFontWeight" class="setting-label">سُمك الخط:</label>
+                                <select id="textFontWeight" class="select-input">
+                                    <option value="normal">عادي</option>
+                                    <option value="bold">عريض</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="textColor" class="setting-label">لون النص:</label>
+                            <div class="color-picker-group">
+                                <input type="color" id="textColor" class="color-input" value="#000000">
+                                <span class="color-preview" id="colorPreview">#000000</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- إعدادات الباركود -->
+                <div class="form-group barcode-settings">
+                    <div class="settings-header">
+                        <label class="label">
+                            <i class="fas fa-sliders-h"></i>
+                            إعدادات الباركود:
+                        </label>
+                    </div>
+                    
+                    <div class="settings-grid">
+                        <div class="setting-item">
+                            <label for="barcodeWidth" class="setting-label">العرض:</label>
+                            <input type="range" id="barcodeWidth" class="range-input" min="1" max="5" value="3" step="0.5">
+                            <span class="range-value">3</span>
+                        </div>
+                        <div class="setting-item">
+                            <label for="barcodeHeight" class="setting-label">الارتفاع:</label>
+                            <input type="range" id="barcodeHeight" class="range-input" min="50" max="200" value="100" step="10">
+                            <span class="range-value">100</span>
+                        </div>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="showText" class="checkbox-input" checked>
+                        <label for="showText" class="checkbox-label">إظهار النص الأصلي تحت الكود</label>
+                    </div>
+                </div>
+
+                <!-- إعدادات التصدير -->
+                <div class="form-group">
+                    <label for="exportFormat" class="label">
+                        <i class="fas fa-download"></i>
+                        صيغة التصدير:
+                    </label>
+                    <select id="exportFormat" class="select-input">
+                        <option value="png">PNG</option>
+                        <option value="jpg">JPG</option>
+                        <option value="pdf">PDF</option>
+                        <option value="svg">SVG</option>
+                    </select>
+                </div>
+
+                <!-- قسم النصائح والأمثلة -->
+                <div class="tips-section">
+                    <button class="tips-toggle" onclick="toggleTips()">
+                        <i class="fas fa-lightbulb"></i>
+                        <span>نصائح وأمثلة مفيدة</span>
+                        <i class="fas fa-chevron-down tips-arrow"></i>
+                    </button>
+                    
+                    <div class="tips-content" id="tipsContent">
+                        <div class="tips-grid">
+                            <div class="tip-card" onclick="applyTip('wifi')">
+                                <div class="tip-icon">
+                                    <i class="fas fa-wifi"></i>
+                                </div>
+                                <h4>شبكة واي فاي</h4>
+                                <p>إنشاء كود للاتصال بشبكة واي فاي تلقائياً</p>
+                                <div class="tip-example">
+                                    <small>مثال: WIFI:T:WPA;S:اسم_الشبكة;P:كلمة_المرور;;</small>
+                                </div>
+                            </div>
+                            
+                            <div class="tip-card" onclick="applyTip('phone')">
+                                <div class="tip-icon">
+                                    <i class="fas fa-phone"></i>
+                                </div>
+                                <h4>رقم الهاتف</h4>
+                                <p>إنشاء كود للاتصال برقم هاتف مباشرة</p>
+                                <div class="tip-example">
+                                    <small>مثال: tel:+201092376753</small>
+                                </div>
+                            </div>
+                            
+                            <div class="tip-card" onclick="applyTip('sms')">
+                                <div class="tip-icon">
+                                    <i class="fas fa-sms"></i>
+                                </div>
+                                <h4>رسالة نصية</h4>
+                                <p>إنشاء كود لإرسال رسالة نصية</p>
+                                <div class="tip-example">
+                                    <small>مثال: sms:+201092376753?body=مرحبا</small>
+                                </div>
+                            </div>
+                            
+                            <div class="tip-card" onclick="applyTip('email')">
+                                <div class="tip-icon">
+                                    <i class="fas fa-envelope"></i>
+                                </div>
+                                <h4>بريد إلكتروني</h4>
+                                <p>إنشاء كود لإرسال بريد إلكتروني</p>
+                                <div class="tip-example">
+                                    <small>مثال: mailto:test@example.com?subject=الموضوع</small>
+                                </div>
+                            </div>
+                            
+                            <div class="tip-card" onclick="applyTip('whatsapp')">
+                                <div class="tip-icon">
+                                    <i class="fab fa-whatsapp"></i>
+                                </div>
+                                <h4>واتساب</h4>
+                                <p>إنشاء كود للتواصل عبر واتساب</p>
+                                <div class="tip-example">
+                                    <small>مثال: https://wa.me/201092376753?text=مرحبا</small>
+                                </div>
+                            </div>
+                            
+                            <div class="tip-card" onclick="applyTip('location')">
+                                <div class="tip-icon">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                </div>
+                                <h4>الموقع الجغرافي</h4>
+                                <p>إنشاء كود لعرض موقع على الخريطة</p>
+                                <div class="tip-example">
+                                    <small>مثال: geo:30.0444,31.2357</small>
+                                </div>
+                            </div>
+                            
+                            <div class="tip-card" onclick="applyTip('vcard')">
+                                <div class="tip-icon">
+                                    <i class="fas fa-address-card"></i>
+                                </div>
+                                <h4>بطاقة تعريف</h4>
+                                <p>إنشاء كود لحفظ معلومات الاتصال</p>
+                                <div class="tip-example">
+                                    <small>مثال: BEGIN:VCARD...</small>
+                                </div>
+                            </div>
+                            
+                            <div class="tip-card" onclick="applyTip('event')">
+                                <div class="tip-icon">
+                                    <i class="fas fa-calendar"></i>
+                                </div>
+                                <h4>حدث في التقويم</h4>
+                                <p>إنشاء كود لإضافة حدث للتقويم</p>
+                                <div class="tip-example">
+                                    <small>مثال: BEGIN:VEVENT...</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="generateBtn" class="generate-btn">
+                    <i class="fas fa-magic"></i>
+                    <span>توليد الباركود</span>
+                </button>
+            </section>
+
+            <!-- قسم المعاينة والتصدير -->
+            <section class="output-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-eye"></i> المعاينة</h2>
+                </div>
+
+                <div class="preview-container">
+                    <div class="barcode-container">
+                        <canvas id="barcodeCanvas" class="barcode-canvas"></canvas>
+                        <svg id="barcodeSvg" class="barcode-svg" style="display: none;"></svg>
+                        <div id="qrcode" class="qr-container" style="display: none;"></div>
+                        
+                        <!-- النص المخصص -->
+                        <div id="customTextDisplay" class="custom-text-display" style="display: none;"></div>
+                    </div>
+                    
+                    <div class="preview-info">
+                        <div class="info-item">
+                            <span class="info-label">النوع:</span>
+                            <span class="info-value" id="currentType">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">الحجم:</span>
+                            <span class="info-value" id="currentSize">-</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="export-section">
+                    <button id="downloadBtn" class="download-btn" style="display: none;">
+                        <i class="fas fa-download"></i>
+                        <span>تحميل الباركود</span>
+                    </button>
+                    
+                    <div class="quick-actions" id="quickActions" style="display: none;">
+                        <button class="quick-btn" onclick="copyToClipboard()">
+                            <i class="fas fa-copy"></i>
+                            <span>نسخ</span>
+                        </button>
+                        <button class="quick-btn" onclick="shareBarcode()">
+                            <i class="fas fa-share"></i>
+                            <span>مشاركة</span>
+                        </button>
+                        <button class="quick-btn" onclick="printBarcode()">
+                            <i class="fas fa-print"></i>
+                            <span>طباعة</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <div class="footer-logo-circle">
+                        <i class="fas fa-qrcode"></i>
+                    </div>
+                    <span>MASTER QR</span>
+                </div>
+                <p class="footer-text">
+                    أداة متقدمة لإنشاء أكواد QR والباركود بجودة عالية - تطوير: EYAD MUHAMMED
+                </p>
+                <div class="footer-tech">
+                    <span class="tech-badge">HTML5</span>
+                    <span class="tech-badge">CSS3</span>
+                    <span class="tech-badge">JavaScript</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- تأثيرات الخلفية -->
+    <div class="background-effects">
+        <div class="floating-shape shape-1"></div>
+        <div class="floating-shape shape-2"></div>
+        <div class="floating-shape shape-3"></div>
+        <div class="floating-shape shape-4"></div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <p>جاري إنشاء الباركود...</p>
+        </div>
+    </div>
+
+    <script src="create-script.js"></script>
+</body>
+</html>
+
